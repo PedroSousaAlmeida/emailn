@@ -1,6 +1,7 @@
 package campaign
 
 import (
+	internalerrors "emailn/internal/internalErrors"
 	"time"
 
 	"github.com/google/uuid"
@@ -16,9 +17,9 @@ type Campaign struct {
 	CreatedAt time.Time `validate:"required"`
 	UpdatedAt *time.Time
 	DeletedAt *time.Time
-	Content   string    `validate:"min=5,max=1024"`
-	Contacts  []Contact `validate:"min=1"`
-	Status    string    `validate:"oneof=pending started completed canceled,dive"`
+	Content   string    `validate:"min=5,max=1030"`
+	Contacts  []Contact `validate:"min=1,dive"`
+	Status    string    `validate:"oneof=pending started completed canceled"`
 }
 
 func NewCampaign(name string, content string, emails []string) (*Campaign, error) {
@@ -29,7 +30,7 @@ func NewCampaign(name string, content string, emails []string) (*Campaign, error
 		contacts[index].Email = email
 	}
 
-	return &Campaign{
+	campaign := &Campaign{
 		ID:        uuid.New(),
 		Name:      name,
 		Contacts:  contacts,
@@ -38,5 +39,14 @@ func NewCampaign(name string, content string, emails []string) (*Campaign, error
 		UpdatedAt: nil,
 		DeletedAt: nil,
 		Status:    "pending",
-	}, nil
+	}
+
+	err := internalerrors.ValidateStruct(campaign)
+
+	if err == nil {
+		return campaign, nil
+	}
+
+	return nil, err
+
 }

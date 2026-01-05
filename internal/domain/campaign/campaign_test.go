@@ -4,6 +4,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/jaswdr/faker/v2"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -11,6 +12,7 @@ var (
 	name    = "Teste Campaing"
 	content = "Teste Content"
 	emails  = []string{"email1@email.com", "email2@email.com"}
+	fake    = faker.New()
 )
 
 func Test_NewCampaign_CreateCampaign(t *testing.T) {
@@ -53,26 +55,52 @@ func Test_NewCampaign_TimestampValidation(t *testing.T) {
 
 }
 
-func Test_NewCampaign_MustValidateName(t *testing.T) {
+func Test_NewCampaign_MustValidateNameMin(t *testing.T) {
 
 	_, err := NewCampaign("", content, emails)
 
-	assert.Equal(t, "name is required", err.Error())
+	assert.Equal(t, "Name must be at least 5 characters", err.Error())
 
 }
 
-func Test_NewCampaign_MustValidateContent(t *testing.T) {
+func Test_NewCampaign_MustValidateNameMax(t *testing.T) {
+	_, err := NewCampaign(fake.RandomStringWithLength(31), content, emails)
+
+	assert.Equal(t, "Name must be at most 30 characters", err.Error())
+
+}
+
+func Test_NewCampaign_MustValidateContentMin(t *testing.T) {
 
 	_, err := NewCampaign(name, "", emails)
 
-	assert.Equal(t, "content is required", err.Error())
+	assert.NotNil(t, err)
+	assert.Equal(t, "Content must be at least 5 characters", err.Error())
+
+}
+
+func Test_NewCampaign_MustValidateContentMax(t *testing.T) {
+
+	_, err := NewCampaign(name, fake.Lorem().Text(1050), emails)
+
+	assert.NotNil(t, err)
+	assert.Equal(t, "Content must be at most 1030 characters", err.Error())
+
+}
+
+func Test_NewCampaign_MustValidateContactsMin(t *testing.T) {
+
+	_, err := NewCampaign(name, content, nil)
+
+	assert.NotNil(t, err)
+	assert.Equal(t, "Contacts must be at least 1 characters", err.Error())
 
 }
 
 func Test_NewCampaign_MustValidateEmails(t *testing.T) {
 
-	_, err := NewCampaign(name, content, []string{})
+	_, err := NewCampaign(name, content, []string{"email1", "email2"})
 
-	assert.Equal(t, "emails is required", err.Error())
+	assert.Equal(t, "Email must be a valid email", err.Error())
 
 }
